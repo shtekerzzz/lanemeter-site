@@ -1,0 +1,50 @@
+.wl-workspace { width: min(100%, 1110px); margin-inline: auto; }
+.wl-skip-link { position: fixed; z-index: 50; inset: 6px auto auto 6px; transform: translateY(-180%); padding: 8px 12px; border: 1px solid var(--radiant); border-radius: 4px; background: var(--panel); }
+.wl-skip-link:focus { transform: none; }
+.wl-workspace__heading { display: flex; justify-content: space-between; align-items: end; gap: 12px 20px; margin-bottom: 17px; }
+.wl-workspace__heading p { margin: 0 0 3px; color: var(--wl-home-aqua, var(--radiant)); font-size: .76rem; font-weight: 750; letter-spacing: .108em; text-transform: uppercase; }
+.wl-workspace__heading h1 { margin: 0; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.07; letter-spacing: -.04em; }
+.wl-workspace__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 15px; }
+.wl-workspace__metric { display: grid; gap: 5px; padding: 10px 13px; min-width: 0; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); }
+.wl-workspace__metric:hover { border-color: #547a78; }
+.wl-workspace__metric strong { color: var(--text); font: 700 1.2rem/1 var(--numbers); }
+.wl-workspace__metric span { color: var(--muted); font-size: .8rem; line-height: 1.2; }
+.wl-workspace__tabs { display: flex; align-items: stretch; gap: 6px; overflow-x: auto; scrollbar-width: thin; border-bottom: 1px solid var(--edge); }
+.wl-workspace__tabs a { display: flex; align-items: center; gap: 6px; min-height: 43px; flex: none; padding: 6px 10px; border-bottom: 2px solid transparent; color: var(--muted); font-size: .88rem; font-weight: 630; white-space: nowrap; }
+.wl-workspace__tabs a:hover, .wl-workspace__tabs a[aria-current='page'] { color: var(--wl-home-aqua, var(--radiant)); }
+.wl-workspace__tabs a[aria-current='page'] { border-bottom-color: var(--wl-home-aqua, var(--radiant)); }
+.wl-workspace__tabs svg { width: 17px; height: 17px; }
+.wl-workspace__body { min-width: 0; padding-top: 14px; }
+.wl-workspace__section-heading { margin-bottom: 11px; }
+.wl-workspace__section-heading h2 { margin: 0; font-size: 1.18rem; }
+.wl-workspace__section-heading p { margin: 3px 0 0; color: var(--muted); font-size: .87rem; }
+.wl-workspace__note-action { margin-top: 10px; }
+.wl-workspace__save-form, .wl-workspace__source-info { padding: 11px 13px; margin-bottom: 12px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); }
+.wl-workspace__save-form label { display: block; margin-bottom: 5px; color: var(--muted); font-size: .84rem; }
+.wl-workspace__save-form > div { display: flex; gap: 7px; max-width: 640px; }
+.wl-workspace__save-form input { min-width: 0; flex: 1; padding: 6px 8px; border: 1px solid var(--edge-strong); border-radius: 4px; background: var(--bg); font-size: .87rem; }
+.wl-workspace__save-form p, .wl-workspace__sync-status { margin: 5px 0 0; color: var(--radiant); font-size: .83rem; }
+.wl-workspace__source-info > p:first-child { max-width: 760px; margin: 0 0 9px; color: var(--muted); font-size: .91rem; }
+.wl-workspace__switch { display: flex; align-items: center; gap: 8px; width: fit-content; color: var(--text); font-size: .86rem; }
+.wl-workspace__source-info .app-button + .wl-workspace__switch { margin-top: 8px; }
+.wl-workspace__switch input { margin: 0; accent-color: var(--radiant); width: 16px; height: 16px; }
+.wl-workspace__source-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items: start; gap: 9px; }
+.wl-workspace__source-list { border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.wl-workspace__source-list h3 { margin: 0; padding: 9px 11px; color: var(--text); font-size: .94rem; }
+.wl-workspace__source-list a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 11px; border-top: 1px solid var(--edge); color: var(--muted); font-size: .86rem; }
+.wl-workspace__source-list a:hover { color: var(--radiant); background: var(--panel-raised); }
+.wl-workspace__source-list a span { color: var(--faint); font-size: .71rem; }
+.wl-match-header-tools { display: grid; gap: 5px; }
+.wl-match-external-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wl-match-external-actions .app-button { min-height: 32px; padding: 5px 8px; font-size: .78rem; white-space: nowrap; }
+.wl-match-external-actions button[aria-pressed='true'] { border-color: #587e71; color: var(--radiant); background: #233e36; }
+.wl-match-external-actions p { order: 3; margin: 2px 0 0; color: var(--muted); font-size: .78rem; }
+@media (min-width: 740px) { .wl-match-header-tools { justify-items: end; } }
+@media (max-width: 620px) {
+  .wl-workspace__heading { flex-wrap: wrap; align-items: start; }
+  .wl-workspace__metrics { gap: 5px; }
+  .wl-workspace__metric { padding: 8px 6px; }
+  .wl-workspace__metric span { font-size: .72rem; }
+  .wl-workspace__tabs a { font-size: .79rem; padding-inline: 7px; }
+  .wl-workspace__source-grid { grid-template-columns: 1fr; }
+}

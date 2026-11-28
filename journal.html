@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101312">
+  <meta name="robots" content="noindex,follow">
+  <title>Путь к Легенде — Лейнометр</title>
+  <link rel="icon" href="img/lanemeter.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=13">
+  <meta name="lanemeter-api-base" content="https://kiruru-legend-climb.playfuldumpling4.chatgpt.site/wardlog-api">
+</head>
+<body>
+  <aside>
+    <div class="brand journal-brand"><img src="img/lanemeter.svg" width="38" height="38" alt=""><span>Лейнометр</span></div>
+    <a href="./" class="journal-back">Обзор Лейнометра</a>
+    <div class="navlabel">ТРЕКЕР</div>
+    <nav id="mainnav"></nav>
+    <div class="navlabel">ТРЕНИРОВКИ</div>
+    <nav id="trainnav"></nav>
+    <div class="profile"><div class="avatar">Л</div><div><b>Мой журнал</b><small>Позиция 5</small></div></div>
+  </aside>
+  <main>
+    <header>
+      <div><div class="eyebrow"><i></i> ЖУРНАЛ DOTA 2</div><h1 id="title"></h1><p id="sub"></p></div>
+      <button class="primary" onclick="matchForm()">＋ Записать матч</button>
+    </header>
+    <section id="connection"></section>
+    <div id="view"></div>
+  </main>
+  <dialog id="dlg"><form id="form"></form></dialog>
+  <script src="heroes.js"></script>
+  <script src="app.js"></script>
+  <script src="sync.js?v=16"></script>
+  <script src="journal-link.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Лейнометр</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#10242E" stroke="#3A6772" stroke-width="2"/>
+  <path d="M15 46h34M19 41v5m11-5v5m11-5v5" stroke="#6C99A2" stroke-width="2" stroke-linecap="round"/>
+  <path d="m15 35 11-12 9 8 14-14" stroke="#7CE5D8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="49" cy="17" r="4" fill="#FFD18D"/>
+</svg>

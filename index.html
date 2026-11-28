@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1216">
+  <meta name="description" content="Аналитика Dota 2 на русском. Разбирайте матчи, изучайте мету героев и тренируйте драфт.">
+  <link rel="canonical" href="https://kiruru-legend-climb.playfuldumpling4.chatgpt.site/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Лейнометр">
+  <meta property="og:title" content="Лейнометр — аналитика Dota 2">
+  <meta property="og:description" content="Мета героев, тренажёр драфта и разбор матчей Dota 2.">
+  <meta property="og:url" content="https://shtekerzzz.github.io/lanemeter-site/">
+  <meta property="og:image" content="https://shtekerzzz.github.io/lanemeter-site/wardlog/share-home.jpg">
+  <title>Лейнометр — аналитика Dota 2</title>
+  <link rel="icon" href="img/lanemeter.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="wardlog.css">
+  <link rel="stylesheet" href="match-view.css?v=7">
+  <link rel="stylesheet" href="match-premium.css?v=10">
+  <link rel="stylesheet" href="match-stats.css">
+  <link rel="stylesheet" href="support-coach.css">
+  <link rel="stylesheet" href="player-insights.css">
+  <link rel="stylesheet" href="insights-view.css?v=13">
+  <link rel="stylesheet" href="home-dashboard.css">
+  <link rel="stylesheet" href="home-latest.css">
+  <link rel="stylesheet" href="home-builds.css">
+  <link rel="stylesheet" href="home-meta.css?v=13">
+  <link rel="stylesheet" href="wardlog-workspace.css">
+  <link rel="stylesheet" href="journal-records.css">
+  <link rel="stylesheet" href="saved-matches.css">
+  <link rel="stylesheet" href="journal-backup.css">
+  <link rel="stylesheet" href="player-dashboard.css?v=10">
+  <link rel="stylesheet" href="wardlog-release.css?v=13">
+  <link rel="stylesheet" href="last-game-coach.css?v=13">
+  <link rel="stylesheet" href="lanemeter-entry.css?v=15">
+  <meta name="lanemeter-api-base" content="https://kiruru-legend-climb.playfuldumpling4.chatgpt.site/wardlog-api">
+</head>
+<body>
+  <a class="wl-skip-link" href="#view">К содержимому</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="Лейнометр, главная"><img class="lanemeter-mark" src="img/lanemeter.svg" alt="" width="33" height="33"><span>Лейнометр</span></a>
+      <nav class="topnav" aria-label="Разделы">
+        <a href="./" data-nav="home">Главная</a>
+        <a href="?view=heroes" data-nav="heroes">Герои</a>
+        <a href="?view=players" data-nav="players">Игроки</a>
+        <a href="?view=builds" data-nav="builds">Сборки</a>
+        <a href="?view=matches" data-nav="matches">Матчи</a>
+        <a href="?view=draft" data-nav="draft">Драфт</a>
+        <a href="?view=coach" data-nav="coach">Советчик</a>
+        <a href="?view=progress" data-nav="progress">Прогресс</a>
+        <a href="?view=workspace" data-nav="workspace">Моя игра</a>
+      </nav>
+      <button class="wl-search-trigger" id="wardlog-search" type="button" aria-label="Поиск по Лейнометру" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k /" aria-controls="wl-search-dialog">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="m12 12 4 4" stroke="currentColor" stroke-width="1.4"/></svg>
+        <span>Поиск по сайту</span><kbd aria-hidden="true">Ctrl K</kbd>
+      </button>
+    </div>
+  </header>
+  <div class="lane-stage" id="lane-stage">
+    <main class="main-shell" id="view" tabindex="-1">
+      <section class="wl-static-intro"><h1>Лейнометр — аналитика Dota 2</h1>
+        <p>Найдите статистику игрока, изучите мету и разберите матч по золоту, опыту и событиям на карте.</p>
+        <nav aria-label="Аналитика"><a href="?view=heroes">Мета героев</a><a href="?view=players">Игроки</a><a href="?match=7944311818">Финал TI 2024</a></nav>
+      </section>
+    </main>
+    <div class="lane-route-loader" aria-hidden="true">
+      <div class="lane-route-loader__stack">
+        <span class="lane-route-loader__mark"><img src="img/lanemeter.svg" width="66" height="66" alt=""></span>
+        <p class="lane-route-loader__label"><span>Открываем раздел</span><strong id="lane-route-title">Главная</strong></p>
+      </div>
+    </div>
+  </div>
+  <div id="lane-route-status" class="sr-only" role="status"></div>
+  <footer class="app-footer wl-release-footer">
+    <div><strong>Лейнометр</strong><span>Независимый сервис аналитики Dota 2.</span></div>
+    <div><span>Dota 2 и связанные материалы принадлежат Valve. Данные Steam предоставляются «как есть», без гарантий.</span>
+      <a href="https://steamcommunity.com/dev/apiterms">Условия Steam API</a><a href="privacy.html">Приватность</a><a href="journal.html">Журнал и заметки</a></div>
+  </footer>
+  <dialog id="wl-search-dialog" class="wl-search-dialog" aria-labelledby="wl-search-title">
+    <form class="wl-search">
+      <div class="wl-search__header"><h2 id="wl-search-title">Поиск по Лейнометру</h2><button type="button" data-search-close aria-label="Закрыть поиск">×</button></div>
+      <label class="sr-only" for="wl-search-input">Герой, предмет, ник игрока или ID</label>
+      <input id="wl-search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="wl-search-results" maxlength="200" placeholder="Герой, предмет, ник игрока или ID" autocomplete="off" autofocus>
+      <div id="wl-search-results" class="wl-search__results" role="listbox" aria-label="Результаты поиска"></div>
+      <div class="wl-search__status" role="status"></div>
+      <p class="wl-search__help">↑ ↓ выбор <span>Enter открыть</span><span>Esc закрыть</span></p>
+    </form>
+  </dialog>
+  <dialog id="profile-dialog" aria-labelledby="profile-title">
+    <form id="profile-form">
+      <div class="dialog-heading"><h2 id="profile-title">Профиль Dota 2</h2><button type="button" data-close aria-label="Закрыть">×</button></div>
+      <label for="account-query">Ссылка на профиль или Friend ID</label>
+      <input id="account-query" name="account" placeholder="https://www.dotabuff.com/players/…" autocomplete="off" required>
+      <p>Для импорта через OpenDota включи общедоступную историю матчей в настройках Dota 2.</p>
+      <p class="form-error" id="profile-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" data-disconnect hidden>Отключить</button><button type="submit" class="button-accent">Подключить</button></div>
+    </form>
+  </dialog>
+  <noscript><p class="main-shell">Включи JavaScript, чтобы открыть матчи и вести журнал.</p></noscript>
+  <script type="module" src="wardlog.js?v=16"></script>
+</body>
+</html>
