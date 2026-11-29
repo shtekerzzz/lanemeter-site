@@ -73,6 +73,7 @@
 .wl-meta__rank:hover { background: var(--meta-lift); }
 .wl-meta__rank[aria-pressed="true"] { border-color: var(--meta-accent); background: color-mix(in srgb, var(--meta-accent) 11%, var(--meta-bg)); }
 .wl-meta__rank img { width: 29px; height: 28px; flex: 0 0 auto; object-fit: contain; }
+.wl-meta__rank[data-meta-rank="0"] img { border-radius: 3px; object-fit: cover; object-position: center 8%; }
 .wl-meta__rank span { display: grid; min-inline-size: 0; gap: 2px; line-height: 1.2; }
 .wl-meta__rank b { overflow-wrap: anywhere; font-size: .78rem; font-weight: 690; }
 .wl-meta__rank small { color: var(--meta-quiet); font-size: .71rem; }
@@ -118,6 +119,7 @@
 @media (min-width: 950px) {
   .wl-meta__ranks { grid-template-columns: repeat(9, minmax(0, 1fr)); }
   .wl-meta__rank { flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; min-height: 70px; }
+  .wl-meta__rank[data-meta-rank="0"] img { width: 40px; }
 }
 
 @media (max-width: 640px) {

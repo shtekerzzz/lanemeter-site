@@ -254,7 +254,11 @@ export function renderHeroesMeta(container, {metadata, snapshot, initialHero, in
     container.innerHTML = `<section class="wl-meta wl-meta--directory" aria-labelledby="wl-meta-title"><div class="wl-meta__head"><div class="wl-meta__title"><h1 id="wl-meta-title">Мета героев по званиям</h1>${patchBadge(data.patch)}</div></div>
       ${dotabuffPanel(true)}
       <div class="wl-meta__source-heading"><h2>Выборка OpenDota</h2><span>${data.allPick ? 'Рейтинговый All Pick' : 'Рейтинговые матчи'}</span></div>
-      <fieldset class="wl-meta__rank-picker"><legend>Среднее звание матча</legend><div class="wl-meta__ranks">${rankNames.map((name, index) => `<button class="wl-meta__rank" type="button" data-meta-rank="${index}" aria-pressed="${rank === index}">${index ? `<img src="img/rank${index}.png" alt="" width="29" height="28" loading="lazy">` : ''}<span><b>${name}</b><small>${count(rankCounts[index], 'матч', 'матча', 'матчей')}</small></span></button>`).join('')}</div></fieldset>
+      <fieldset class="wl-meta__rank-picker"><legend>Среднее звание матча</legend><div class="wl-meta__ranks">${rankNames.map((name, index) => `
+        <button class="wl-meta__rank" type="button" data-meta-rank="${index}" aria-pressed="${rank === index}">
+          <img src="${index ? `img/rank${index}.png` : 'img/all-ranks-thumbnail.jpg'}" alt="" width="29" height="28" loading="lazy">
+          <span><b>${name}</b><small>${count(rankCounts[index], 'матч', 'матча', 'матчей')}</small></span>
+        </button>`).join('')}</div></fieldset>
       <form class="wl-meta__filters" role="search" aria-label="Фильтры героев"><label>Имя героя<input name="hero" type="search" placeholder="Например, Jakiro или бара" autocomplete="off" maxlength="60"></label>
       <label>Минимум матчей<select name="minimum"><option value="1">От 1</option><option value="10">От 10</option><option value="25">От 25</option><option value="50">От 50</option></select></label></form>
       <div data-meta-detail></div><div class="wl-meta__table-caption" data-meta-caption role="status"></div>

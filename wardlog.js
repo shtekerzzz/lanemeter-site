@@ -7,7 +7,7 @@ import {mountItemCatalog, mountPalette} from './search-palette.js?v=16';
 import {renderTrends, renderHeroFocus, mountDashboardCharts} from './home-dashboard.js';
 import {renderHomeLatest, hydrateHomeLatest} from './home-latest.js';
 import {renderHomeBuilds} from './home-builds.js';
-import {renderHomeMeta, renderHeroesMeta} from './home-meta.js?v=14';
+import {renderHomeMeta, renderHeroesMeta} from './home-meta.js?v=17';
 import {renderWorkspace} from './wardlog-workspace.js?v=13';
 import {renderJournalRecords} from './journal-records.js?v=13';
 import {readSavedMatches, toggleSavedMatch, isMatchSaved, renderSavedMatches} from './saved-matches.js';
