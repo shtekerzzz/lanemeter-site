@@ -295,7 +295,13 @@ function renderHome() {
       <div class="lane-entry__intro"><div class="lane-entry__identity">
         <img src="img/lanemeter.svg" alt="" width="88" height="88">
         <div><span class="lane-entry__kicker">Аналитика Dota 2</span><h1 id="lane-entry-title">Лейнометр</h1></div>
-      </div><p>Разбери последнюю игру, подготовь драфт и следи за прогрессом в рейтинге.</p></div>
+      </div><div class="lane-entry__details">
+        <p>Разбери последнюю игру, подготовь драфт и следи за прогрессом в рейтинге.</p>
+        <figure class="lane-entry__sponsor">
+          <img src="img/skav1on-sponsor.jpg" alt="Красно-чёрный постер в стиле Dota 2" width="68" height="91">
+          <figcaption><span>Спонсировано by</span> <strong>skav1on</strong></figcaption>
+        </figure>
+      </div></div>
       <nav class="lane-entry__actions" aria-label="Быстрый доступ">
         <a data-route href="?view=coach"><strong>Разобрать матч</strong><span>Советы с таймкодами и задача на следующую игру</span></a>
         <a data-route href="?view=draft"><strong>Тренажёр драфта</strong><span>Пики, баны и варианты состава для 7.42</span></a>
