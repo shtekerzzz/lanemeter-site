@@ -1,3 +1,5 @@
+import {checkpointFromLink, ratingPanel, poolPanel} from './player-overview.js';
+import {illustratedMatch, localArt} from './replay-assets.js';
 import {createDotaProvider, normalizeRecentMatch, parseAccountId, parseMatchId} from './data-provider.js?v=10';
 import {renderMatchView} from './match-view.js?v=10';
 import {renderPlayerInsights} from './player-insights.js';
@@ -7,7 +9,7 @@ import {mountItemCatalog, mountPalette} from './search-palette.js?v=16';
 import {renderTrends, renderHeroFocus, mountDashboardCharts} from './home-dashboard.js';
 import {renderHomeLatest, hydrateHomeLatest} from './home-latest.js';
 import {renderHomeBuilds} from './home-builds.js';
-import {renderHomeMeta, renderHeroesMeta} from './home-meta.js?v=17';
+import {renderHeroesMeta} from './home-meta.js?v=17';
 import {renderWorkspace} from './wardlog-workspace.js?v=13';
 import {renderJournalRecords} from './journal-records.js?v=13';
 import {readSavedMatches, toggleSavedMatch, isMatchSaved, renderSavedMatches} from './saved-matches.js';
@@ -16,9 +18,9 @@ import {mountLastGameCoach, selectLatestCoachEntry} from './last-game-coach.js?v
 import {createRouteTransition} from './route-transition.js?v=15';
 import {siteApiBase} from './site-api.js';
 import {
-  JOURNAL_KEY, LEGEND_MMR, confirmedProgress, connectJournal, currentJournal, dateKey, fetchRankedHistory,
-  isProfileAutoSyncEnabled, mergeRecentMatches, rankFor, recordReplayNote, saveJournal, setProfileAutoSyncEnabled,
-} from './journal-store.js?v=9';
+  JOURNAL_KEY, confirmedProgress, connectJournal, currentJournal, dateKey, fetchRankedHistory,
+  isProfileAutoSyncEnabled, mergeRecentMatches, recordReplayNote, saveJournal, setProfileAutoSyncEnabled,
+} from './journal-store.js?v=19';
 
 const OPEN_DOTA = 'https://api.opendota.com/api';
 const DEMO = '7944311818';
@@ -35,7 +37,7 @@ const formatNumber = new Intl.NumberFormat('ru-RU');
 const formatDate = new Intl.DateTimeFormat('ru-RU', {day: 'numeric', month: 'short'});
 const localHeroSlugs = {Jakiro: 'jakiro', Disruptor: 'disruptor', Ringmaster: 'ringmaster', Lion: 'lion', Windranger: 'windrunner', Hoodwink: 'hoodwink', 'Winter Wyvern': 'winter_wyvern'};
 const filters = {period: '', mode: '', outcome: ''};
-const pageNames = {heroes: 'Герои', players: 'Игроки', builds: 'Сборки', items: 'Предметы', matches: 'Матчи', draft: 'Драфт', coach: 'Советчик после матча', progress: 'Прогресс', workspace: 'Моя игра'};
+const pageNames = {heroes: 'Герои', players: 'Игроки', builds: 'Сборки', items: 'Предметы', matches: 'Матчи', draft: 'Драфт', coach: 'Советчик после матча', progress: 'Прогресс', workspace: 'Моя игра', record: 'Запись матча'};
 const matches = new Map();
 const assets = new Map();
 let sampleEntries;
@@ -88,7 +90,8 @@ function siteData(path) {
   return assets.get(path);
 }
 
-const demoMatch = () => siteData('./wardlog/match-7944311818.json?v=10');
+const demoMatch = async () => illustratedMatch(await siteData('./wardlog/match-7944311818.json?v=10'),
+  await siteData('./wardlog/stratz-7944311818.json').catch(() => null));
 const metaOptions = ({hero, metaRank, metaMinimum, metaQuery, metaSort, metaAscending} = {}) => ({
   metadata: provider.getMetadata(), snapshot: siteData('./wardlog/meta-opendota-allpick.json')
     .catch(() => siteData('./wardlog/draft-opendota-snapshot.json')), heroUrl,
@@ -103,7 +106,7 @@ const dateText = (value) => {
   const date = new Date(`${value}T12:00:00`);
   return Number.isFinite(+date) ? formatDate.format(date) : '—';
 };
-const picture = (row) => row.heroImage || (localHeroSlugs[row.hero] ? `img/${localHeroSlugs[row.hero]}.png` : null);
+const picture = (row) => localHeroSlugs[row.hero] ? `./img/${localHeroSlugs[row.hero]}.png` : localArt(row.heroImage);
 const heroImage = (row, kind) => {
   const url = picture(row);
   return url ? `<img class="${kind}-portrait" src="${esc(url)}" alt="" ${kind === 'row' ? 'loading="lazy"' : ''}>`
@@ -116,7 +119,7 @@ function currentRoute() {
   const int = (key) => /^-?\d{1,5}$/.test(query.get(key) ?? '') ? +query.get(key) : undefined;
   const page = query.get('view');
   return {id, page: id ? 'match' : Object.hasOwn(pageNames, page) ? page : 'home',
-    accountId: parseAccountId(query.get('account')), itemId: query.get('item'),
+    accountId: parseAccountId(query.get('account')), itemId: query.get('item'), entry: query.get('entry'),
     second: int('t'), hero: int('hero'), tab: query.get('tab') || undefined,
     metaRank: int('rank'), metaMinimum: int('min'), metaQuery: query.get('q'), metaSort: query.get('sort'), metaAscending: query.get('dir') === 'asc'};
 }
@@ -188,7 +191,7 @@ function loadedEntries() {
 
 function entryUrl(entry) {
   return entry.externalId ? matchUrl(entry.externalId, {hero: entry.slot}).href
-    : `journal.html?edit=${encodeURIComponent(entry.id)}#matches`;
+    :  `?view=record&entry=${encodeURIComponent(entry.id)}`;
 }
 
 function kdaText(row) {
@@ -213,24 +216,12 @@ function modeText(row) {
   return '—';
 }
 
-function rankPanel(progress, rank) {
-  const total = progress.currentMmr;
-  const percent = total == null ? 0 : Math.max(0, Math.min(100, Math.round(total * 100 / LEGEND_MMR)));
-  return `<section class="wl-home-panel"><header class="wl-home-panel__head"><h2>Путь к Легенде</h2><span>Личный рейтинг</span></header>
-    <div class="wl-home__rank-note"><div><b>${total == null ? '—' : formatNumber.format(total)} MMR</b><span>${esc(rank?.name ?? 'Ранг не указан')}</span>
-    ${rank?.next != null && total != null ? `<span>${formatNumber.format(Math.max(0, rank.next - total))} MMR до следующего звания</span>` : ''}</div>
-    <div class="wl-home__rank-actions">${rank ? `<img src="img/rank${rank.group}.png" alt="">` : ''}<a href="journal.html?rating=1" class="table-open">${total == null ? 'Указать MMR' : 'Изменить MMR'}</a></div></div>
-    <div class="wl-home__rank-goal"><span>${total == null ? 'Цель · Легенда I' : `${formatNumber.format(Math.max(0, LEGEND_MMR - total))} MMR до Легенды I`}</span>
-    <div class="mini-meter" role="progressbar" aria-label="Прогресс до Легенды" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div>
-    <div class="stat-note"><span>7 дней · ${progress.weeklyMmr == null ? '—' : `${signed(progress.weeklyMmr)} MMR`}</span><a data-route href="?view=progress" class="table-open">Прогресс</a></div></div></section>`;
-}
-
 function matchesPanel(entries) {
   const dateCutoff = filters.period ? dateKey(new Date(Date.now() - Number(filters.period) * 86400000)) : '';
   const selected = (a, b) => a === b ? 'selected' : '';
   const filtered = entries.filter((entry) => (!dateCutoff || entry.date >= dateCutoff)
     && (!filters.mode || modeText(entry) === filters.mode) && (!filters.outcome || entry.result === filters.outcome)).slice(0, 20);
-  const pending = syncing && !entries.length;
+  const pending = !entries.length && (syncing || !state.dotabuff?.account && !sampleEntries);
   const demo = `<a class="demo-link" data-route href="${matchUrl(DEMO)}">Открыть пример с реальными данными</a>`;
   const empty = !entries.length ? `<strong>История матчей пока пуста</strong><p>Подключи профиль Dota 2 или запиши матч вручную.</p>${demo}`
     : '<strong>Нет матчей по этим фильтрам</strong><p>Измени период, режим или результат.</p>';
@@ -284,51 +275,61 @@ function renderCoachPage(context = currentCoachContext()) {
 function renderHome() {
   cleanView?.();
   const account = state.dotabuff?.account;
-  const progress = confirmedProgress(state);
-  const ranks = rankFor(progress.currentMmr, accountInfo?.rank);
+  const point = checkpointFromLink(location.hash);
+  let progress = confirmedProgress(state);
+  const hasNewerRating = point && (state.ratingCheckpoints || []).some(row => row.at >= point.at);
+  let claim = point && !hasNewerRating ? point : null;
+  function applyCheckpoint() {
+    const latest = currentJournal();
+    globalThis.WardlogRating.confirm(latest, point.value, point.date, point.at);
+    if (point.goal) latest.goalDate ||= point.goal;
+    saveJournal(latest);
+    state = latest;
+  }
+  if (claim && progress.currentMmr == null && !state.games.length && !account) {
+    applyCheckpoint();
+    progress = confirmedProgress(state);
+    claim = null;
+  }
   const entries = loadedEntries();
   const usingSample = !entries.length && !account;
-  const samplePending = usingSample && !sampleEntries;
-  const shownEntries = usingSample ? sampleEntries ?? [] : entries;
-  const trendOptions = {entryUrl, picture, sample: usingSample, pending: samplePending || syncing};
-  const banner = `<section class="lane-entry" aria-labelledby="lane-entry-title"><div class="lane-entry__inner">
-      <div class="lane-entry__intro"><div class="lane-entry__identity">
-        <img src="img/lanemeter.svg" alt="" width="88" height="88">
-        <div><span class="lane-entry__kicker">Аналитика Dota 2</span><h1 id="lane-entry-title">Лейнометр</h1></div>
-      </div><div class="lane-entry__details">
-        <p>Разбери последнюю игру, подготовь драфт и следи за прогрессом в рейтинге.</p>
-        <figure class="lane-entry__sponsor">
-          <img src="img/skav1on-sponsor.jpg" alt="Красно-чёрный постер в стиле Dota 2" width="68" height="91">
-          <figcaption><span>Спонсировано by</span> <strong>skav1on</strong></figcaption>
-        </figure>
-      </div></div>
-      <nav class="lane-entry__actions" aria-label="Быстрый доступ">
-        <a data-route href="?view=coach"><strong>Разобрать матч</strong><span>Советы с таймкодами и задача на следующую игру</span></a>
-        <a data-route href="?view=draft"><strong>Тренажёр драфта</strong><span>Пики, баны и варианты состава для 7.42</span></a>
-        <a data-route href="?view=heroes"><strong>Мета героев</strong><span>Винрейт и частота выбора по званиям</span></a>
-      </nav></div></section>`;
-  const notes = notesPanel();
-  view.innerHTML = `${banner}<div class="wl-home__stage"><div class="wl-home-toolbar"><div class="wl-home-toolbar__identity"><div>
-    <span class="eyebrow">Профиль Dota 2</span><strong>${account ? esc(accountInfo?.name ?? `Игрок ${account}`) : 'Гостевой просмотр'}</strong></div></div>${profileActions(account)}</div>
-    ${syncStatus ? `<p class="sync-status wl-muted small" role="status">${esc(syncStatus)}</p>` : ''}
-    <div class="wl-home__grid"><div class="wl-home__primary"><div id="last-game-coach"></div><div class="wl-home__trend">${renderTrends(shownEntries, trendOptions)}</div>
-    <div class="wl-home__builds wl-home__mount" id="home-builds"></div><div class="wl-home__meta wl-home__mount" id="home-meta"></div>${notes ? `<div class="wl-home__notes">${notes}</div>` : ''}</div>
-    <aside class="wl-home__aside"><div class="wl-home__last">${renderHomeLatest(entries[0], {demoId: DEMO, matchUrl})}</div>
-    <div class="wl-home__hero">${renderHeroFocus(shownEntries, {picture, heroUrl, sample: usingSample})}</div><div class="wl-home__rank">${rankPanel(progress, ranks)}</div></aside></div></div>`;
-  const stage = view.querySelector('.wl-home__stage');
-  const removeCoach = mountPersonalCoach(stage.querySelector('#last-game-coach'), {initiallyOpen: false, context: currentCoachContext(account, entries)});
-  const builds = renderHomeBuilds(stage.querySelector('#home-builds'), buildsOptions());
-  const removeMeta = renderHomeMeta(stage.querySelector('#home-meta'), metaOptions());
-  hydrateHomeLatest(stage, {entry: entries[0], getMatch, matchUrl, demoId: DEMO, demoMatch: entries.length ? undefined : demoMatch(), accountId: account});
+  const shown = usingSample ? sampleEntries ?? [] : entries;
+  const feedLabel = usingSample ? 'Открытая выборка · Seleri · март 2026' : 'История игрока';
+  const trendOptions = {entryUrl, picture, sample: usingSample, pending: syncing || usingSample && !sampleEntries};
+  view.innerHTML = `<div class="player-console"><header class="console-title"><div><div class="over-label">Wardlog / Позиция 5</div>
+    <h1>Путь к Легенде</h1><p>${account ? esc(accountInfo?.name ?? `Игрок ${account}`) : progress.currentMmr == null && !entries.length ? 'Гостевой обзор' : 'Личный журнал'} · Dota 2</p></div>${profileActions(account)}</header>
+    ${syncStatus ? `<p class="sync-status" role="status">${esc(syncStatus)}</p>` : ''}
+    <div class="console-lead">${ratingPanel({journal: state, progress, apiRank: accountInfo?.rank, claim})}
+    <div class="console-latest">${renderHomeLatest(entries[0], {demoId: DEMO, matchUrl})}</div>
+    <aside class="console-tools"><form id="console-match-search" class="wl-panel"><label for="direct-match">Открыть матч</label><div><input id="direct-match" name="query" type="search" required maxlength="250" placeholder="ID или ссылка на матч" autocomplete="off"><button type="submit" class="button-accent">Открыть</button></div><small>Dotabuff · OpenDota · STRATZ</small><p class="form-error" id="direct-error" role="alert" hidden></p></form>
+    <nav class="console-shortcuts wl-panel" aria-label="Тренировка"><a data-route href="?view=draft&tab=lane"><b>Кого взять?</b><span>Драфт под твою линию</span></a><a href="journal.html#prepare"><b>План на матч</b><span>Герой, задачи и фокус</span></a><a href="journal.html#week"><b>Практика недели</b><span>Разборы и навыки</span></a></nav></aside></div>
+    ${poolPanel(heroUrl)}
+    <div class="console-feed"><header class="console-feed-head"><span class="over-label">${feedLabel}</span><a data-route class="table-open" href="?view=matches">История игр ↗</a></header><div id="match-list">${matchesPanel(shown)}</div></div>
+    <div class="console-insights"><div class="wl-home__trend">${renderTrends(shown, trendOptions)}</div><div class="wl-home__hero">${renderHeroFocus(shown, {picture, heroUrl, sample: usingSample})}</div></div>${notesPanel()}</div>`;
+  const stage = view.querySelector('.player-console');
+  stage.querySelector('#console-match-search').addEventListener('submit', event => {
+    event.preventDefault();
+    const id = parseMatchId(event.currentTarget.elements.query.value);
+    const error = stage.querySelector('#direct-error');
+    if (!id) { error.hidden = false; error.textContent = 'Введи числовой ID матча или ссылку на его страницу.'; return; }
+    navigate(matchUrl(id));
+  });
+  stage.querySelector('[data-claim-rating]')?.addEventListener('click', () => {
+    applyCheckpoint();
+    history.replaceState(null, '', location.pathname + location.search);
+    renderHome();
+  });
+  hydrateHomeLatest(stage, {entry: entries[0], getMatch, matchUrl, demoId: DEMO, accountId: account});
   let removeCharts = mountDashboardCharts(stage);
-  if (samplePending) loadSample().catch(() => []).then((sample) => {
+  if (usingSample && !sampleEntries) loadSample().catch(() => []).then(sample => {
     if (!stage.isConnected) return;
     removeCharts();
+    stage.querySelector('#match-list').innerHTML = matchesPanel(sample);
     stage.querySelector('.wl-home__trend').innerHTML = renderTrends(sample, {...trendOptions, pending: false});
     stage.querySelector('.wl-home__hero').innerHTML = renderHeroFocus(sample, {picture, heroUrl, sample: true});
     removeCharts = mountDashboardCharts(stage);
   });
-  cleanView = () => { removeCoach?.(); builds.destroy(); removeMeta(); removeCharts(); };
+  cleanView = () => removeCharts();
 }
 
 function renderMatches() {
@@ -348,6 +349,21 @@ function renderMatches() {
       view.querySelector('#match-form-insights').innerHTML = renderPlayerInsights(sample);
     }).catch(() => {});
   }
+}
+
+function renderRecord(route, supplied) {
+  const row = supplied ?? state.games.find(game => String(game.id) === route.entry);
+  if (!row) {
+    view.innerHTML = '<section class="wl-panel empty-state"><h1>Запись не найдена в этом журнале</h1><a data-route class="app-button" href="?view=matches">История матчей</a></section>';
+    return;
+  }
+  const id = row.externalId;
+  const notes = [['Ключевые ошибки',row.errors],['Удачные решения',row.good],['Предметы',row.items],['Заметки',row.notes]];
+  view.innerHTML = `<div class="wl-catalog-shell"><header class="page-heading"><div><span class="eyebrow">Журнал / ${esc(dateText(row.date))}</span><h1>${esc(row.hero || 'Матч')}${id ? ' · #'+esc(id) : ''}</h1></div>
+    ${row.id ? `<a class="app-button" href="journal.html?edit=${encodeURIComponent(row.id)}#matches">Редактировать запись</a>` : ''}</header><section class="wl-panel record-summary">
+    ${heroImage(row,'row')} ${outcomeText(row)} · Позиция ${esc(row.role ?? '—')} · ${esc(kdaText(row))} K/D/A · ${mmrChange(row)} MMR
+    <p>Подробный разбор пока недоступен</p>${id ? `<button class="app-button" data-retry>Повторить загрузку</button>` : 'Для публичной ссылки нужен ID матча.'}
+    </section>${notes.filter(([,v])=>v).map(([k,v])=>`<section class="wl-panel record-summary"><h2>${k}</h2><p>${esc(v)}</p></section>`).join('')}</div>`;
 }
 
 function renderCatalog(route) {
@@ -409,19 +425,35 @@ function loading(title) {
 
 function showMatch(route, generation) {
   view.innerHTML = loading(`Матч #${route.id}`);
+  let resolved = false;
+  const showSummary = entries => {
+    if (active !== generation || resolved) return;
+    const known = entries.find(entry => String(entry.externalId) === route.id);
+    if (known) renderRecord(route, known);
+  };
+  showSummary(loadedEntries());
+  if (sampleEntries) showSummary(sampleEntries);
+  else loadSample().then(showSummary).catch(() => {});
   getMatch(route.id).then((match) => {
+    resolved = true;
     if (active !== generation) return;
     const own = state.dotabuff?.account ? match.players.find((entry) => String(entry.accountId) === String(state.dotabuff.account)) : null;
     const saved = state.games.find((entry) => String(entry.externalId) === route.id);
     cleanView = renderMatchView(view, {
       match, second: route.second, hero: route.hero, tab: route.tab, playerSlot: own?.slot ?? saved?.slot,
-      shareUrl: (options) => matchUrl(route.id, options).href,
+      shareUrl: (options) => {
+        const local = matchUrl(route.id, options);
+        return location.hostname === 'kiruru-legend-climb.playfuldumpling4.chatgpt.site'
+          ? new URL('./' + local.search, 'https://shtekerzzz.github.io/lanemeter-site/').href : local.href;
+      },
       onRouteChange: (options) => history.replaceState(null, '', matchUrl(route.id, options)),
       onCreateNote: (note) => recordReplayNote(note), onQueueNote: (note) => recordReplayNote(note, true),
       isMatchSaved, onToggleSaved: toggleSavedMatch,
     });
   }).catch((error) => {
     if (active !== generation) return;
+    const known = loadedEntries().concat(sampleEntries || []).find(entry => String(entry.externalId) === route.id);
+    if (known) { renderRecord(route, known); return; }
     view.innerHTML = `<div class="page-heading"><h1>Матч #${route.id}</h1></div><section class="wl-panel empty-state"><strong>Матч пока не загрузился</strong><p>${esc(error?.message ?? 'Поставщик данных недоступен.')}</p><button type="button" class="app-button" data-retry>Повторить</button> <a class="demo-link" data-route href="${matchUrl(DEMO)}">Матч TI 2024</a></section>`;
   });
 }
@@ -435,7 +467,7 @@ function showInsights(route, generation) {
     const mount = document.querySelector('#insights-mount');
     mount.removeAttribute('aria-busy');
     if (route.page === 'draft') view.querySelector('.page-heading')?.remove();
-    cleanView = route.page === 'draft' ? renderDraft(mount, {...options, getDraftStats}) : renderProgress(mount, {
+    cleanView = route.page === 'draft' ? renderDraft(mount, {...options, getDraftStats, lane: route.tab === 'lane'}) : renderProgress(mount, {
       ...options, progress: confirmedProgress(state), getMatch,
       openMatch: (id) => {
         const actual = parseMatchId(id);
@@ -469,10 +501,11 @@ function renderRoute(route = currentRoute()) {
     if (link.dataset.nav === route.page || route.page === 'match' && link.dataset.nav === 'matches' || route.page === 'items' && link.dataset.nav === 'builds') link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  document.title = route.id ? `Матч #${route.id} — Лейнометр` : pageNames[route.page] ? `${pageNames[route.page]} — Лейнометр` : 'Лейнометр — аналитика Dota 2';
+  document.title = route.id ? `Матч #${route.id} — Wardlog` : pageNames[route.page] ? `${pageNames[route.page]} — Wardlog` : 'Wardlog — Путь к Легенде';
   if (route.page === 'match') showMatch(route, generation);
   else if (route.page === 'home') renderHome();
   else if (route.page === 'matches') renderMatches();
+  else if (route.page === 'record') renderRecord(route);
   else if (route.page === 'coach') renderCoachPage();
   else if (route.page === 'heroes' || route.page === 'builds') renderCatalog(route);
   else if (route.page === 'items') cleanView = mountItemCatalog(view, {metadata: provider.getMetadata, id: route.itemId});
@@ -589,11 +622,14 @@ document.addEventListener('click', (event) => {
 view.addEventListener('change', (event) => {
   if (Object.hasOwn(filters, event.target.dataset.filter)) {
     filters[event.target.dataset.filter] = event.target.value;
-    renderMatches();
+    const mount = view.querySelector('#match-list');
+    const entries = loadedEntries();
+    if (mount) mount.innerHTML = matchesPanel(!entries.length && !state.dotabuff?.account ? sampleEntries ?? [] : entries);
     view.querySelector(`[data-filter="${event.target.dataset.filter}"]`)?.focus();
   }
 });
 window.addEventListener('popstate', () => { openCurrentRoute(); autoSync(); });
+window.addEventListener('hashchange', () => { if (currentRoute().page === 'home' && checkpointFromLink(location.hash)) renderRoute(); });
 window.addEventListener('storage', (event) => {
   if (event.key !== JOURNAL_KEY) return;
   const latest = currentJournal();

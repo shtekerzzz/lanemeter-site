@@ -1,3 +1,4 @@
+import {localArt} from './replay-assets.js';
 const sampleId = '7944311818';
 const sampleHero = {
   hero: 'Marci', heroId: 136, heroKey: 'marci', slot: 0, role: 5, duration: 2068, result: 'Поражение', kda: [3, 7, 8],
@@ -10,8 +11,8 @@ const activeMounts = new WeakMap();
 const withImageFallback = new WeakSet();
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
-const imageUrl = (url) => typeof url === 'string' && /^https:\/\//i.test(url) ? url : '';
-const localPortrait = (name) => Object.hasOwn(portraits, name) ? `/img/${portraits[name]}.png` : '';
+const imageUrl = (url) => typeof url === 'string' && /^(https:\/\/|\.\/)/i.test(url) ? localArt(url) : '';
+const localPortrait = (name) => Object.hasOwn(portraits, name) ? `./img/${portraits[name]}.png` : '';
 const validId = (id) => /^[0-9]{1,18}$/.test(String(id ?? '')) ? String(id) : null;
 const roleOf = (value) => /^[1-5]$/.test(String(value)) ? `Поз. ${value}` : '';
 const fmtTime = (value) => Number.isFinite(value) && value >= 0 ? `${Math.floor(value / 60)}:${String(Math.trunc(value % 60)).padStart(2, '0')}` : '—';
@@ -90,14 +91,14 @@ function latestContent({row, demo, id, match, player, matchUrl, status = ''}) {
   const patch = match?.patch ?? row?.patch;
   const role = roleOf(player?.role ?? row?.role);
   const image = portraitOf(player) || portraitOf(row);
-  const art = heroArt(player ?? row, image);
+  const art = image?.startsWith('./') ? '' : heroArt(player ?? row, image);
   const slot = player?.slot ?? row?.slot;
   const kda = player ? [player.kills, player.deaths, player.assists] : row?.kda;
   const formattedKda = Array.isArray(kda) && kda.some(Number.isFinite) ? kda.slice(0, 3).map((value) => Number.isFinite(value) ? intFormat.format(value) : '—').join(' / ') : '—';
   const mmr = Number.isFinite(row?.delta) ? `${row.delta > 0 ? '+' : ''}${intFormat.format(row.delta)} MMR` : '';
   const chart = match?.players?.length ? rosters(match, slot, matchUrl) : '';
   const items = itemSlots(player?.items);
-  const href = id ? buttonHref(id, slot, matchUrl) : row?.id != null ? `journal.html?edit=${encodeURIComponent(row.id)}#matches` : '';
+  const href = id ? buttonHref(id, slot, matchUrl) : row?.id != null ? `?view=record&entry=${encodeURIComponent(row.id)}` : '';
   return `<header class="wl-latest__header"><div><h2>${demo ? 'Матч для разбора' : 'Последний матч'}</h2>${matchupDate ? `<p>${esc(matchupDate)}</p>` : ''}</div>${demo ? '<span class="wl-latest__sample">Пример</span>' : patch ? `<span class="wl-latest__sample">${esc(patch)}</span>` : ''}</header>
     <div class="wl-latest__hero wl-latest__hero--${tone}">
       ${image ? `<img class="wl-latest__art${art ? ' wl-latest__art--cutout' : ''}" src="${esc(art || image)}" ${art ? `data-fallback-src="${esc(image)}"` : ''} alt="" decoding="async" width="256" height="144">` : ''}
@@ -107,7 +108,7 @@ function latestContent({row, demo, id, match, player, matchUrl, status = ''}) {
       <div class="wl-latest__metrics"><span class="wl-latest__result wl-latest__result--${tone}">${esc(result || 'Итог неизвестен')}</span><span class="wl-latest__kda" title="Убийства, смерти, помощи">${formattedKda}</span><span class="wl-latest__duration" title="Длительность">${fmtTime(duration)}</span>${mmr ? `<span class="wl-latest__mmr${row.delta < 0 ? ' wl-latest__mmr--loss' : ''}">${mmr}</span>` : ''}</div>
       ${items}${chart}
       ${status ? `<p class="wl-latest__status" role="status">${esc(status)}</p>` : ''}
-      ${href ? `<a class="wl-latest__action" ${id ? 'data-route' : ''} href="${esc(href)}">${id ? '<span class="wl-latest__play" aria-hidden="true"></span>Смотреть разбор' : 'Открыть в журнале'}</a>` : ''}
+      ${href ? `<a class="wl-latest__action" data-route href="${esc(href)}">${id ? '<span class="wl-latest__play" aria-hidden="true"></span>Разобрать игру' : 'Разобрать игру'}</a>` : ''}
     </div>`;
 }
 

@@ -1,3 +1,4 @@
+import {localArt} from './replay-assets.js';
 import { renderMatchStats } from './match-stats.js';
 import { renderSupportCoach } from './support-coach.js';
 
@@ -11,7 +12,7 @@ function html(value) {
 }
 
 function asset(url) {
-  return typeof url === 'string' && /^(https?:\/\/|\/(?!\/)|\.\/)/i.test(url) ? html(url) : '';
+  return typeof url === 'string' && /^(https?:\/\/|\/(?!\/)|\.\/)/i.test(url) ? html(localArt(url)) : '';
 }
 
 function finite(value) {
@@ -320,13 +321,13 @@ function buildPanel(player) {
 }
 
 function scoreboard(match, players, second, selectedSlot, allowSave) {
-  const status = [modeName(match.mode), dateName(match.startedAt), match.patch ? `Патч ${match.patch}` : '', match.source].filter(Boolean);
+  const status = [match.series, modeName(match.mode), dateName(match.startedAt), match.patch ? `Патч ${match.patch}` : '', match.source].filter(Boolean);
   const dotabuff = /^\d{1,16}$/.test(String(match.id)) ? `https://www.dotabuff.com/matches/${match.id}` : '';
   return `<header class="ward-match__header">
     <div><div class="ward-match__caption">Разбор игры</div><h1>Матч <span class="ward-match__mono">#${html(match.id)}</span></h1></div>
     <div class="wl-match-header-tools"><div class="ward-match__meta">${status.map((value) => `<span>${html(value)}</span>`).join('')}</div>
-    <div class="wl-match-external-actions">${allowSave ? `<button type="button" class="app-button" data-ref="bookmark" aria-pressed="false">Сохранить момент</button><p role="status" data-ref="bookmark-status" hidden></p>` : ''}
-    ${dotabuff ? `<a class="app-button" href="${dotabuff}" target="_blank" rel="noopener noreferrer">Открыть на Dotabuff</a>` : ''}</div></div>
+    <div class="wl-match-external-actions"><button type="button" class="app-button moment-primary" data-share>Скопировать момент</button>${allowSave ? `<button type="button" class="app-button" data-ref="bookmark" aria-pressed="false">Сохранить момент</button><p role="status" data-ref="bookmark-status" hidden></p>` : ''}
+    ${match.summarySource ? `<a class="app-button" href="${html(match.summarySource)}" target="_blank" rel="noopener noreferrer">Сводка STRATZ ↗</a>` : ''}${dotabuff ? `<a class="app-button" href="${dotabuff}" target="_blank" rel="noopener noreferrer">Dotabuff ↗</a>` : ''}</div><span class="ward-match__copy-status" role="status" data-ref="copy-status" hidden></span><input class="ward-match__copy-fallback" type="url" aria-label="Ссылка на момент" data-ref="copy-fallback" readonly hidden></div>
   </header>
   <div class="ward-match__scoreboard ward-match__panel">
     ${teamPanel('radiant', match, players, selectedSlot)}
@@ -353,8 +354,6 @@ function scoreboard(match, players, second, selectedSlot, allowSave) {
           <button type="button" class="ward-match__share" data-share>Скопировать момент</button>
         </div>
         <input class="ward-match__slider" type="range" step="1" aria-label="Время матча" data-ref="scrub">
-        <span class="ward-match__copy-status" role="status" data-ref="copy-status" hidden></span>
-        <input class="ward-match__copy-fallback" type="url" aria-label="Ссылка на момент" data-ref="copy-fallback" readonly hidden>
       </section>
       <section class="ward-match__panel ward-match__events-panel">
         <div class="ward-match__section-head"><h2>События</h2><span data-ref="event-range" class="ward-match__caption"></span></div>
@@ -497,7 +496,7 @@ export function renderMatchView(root, options) {
   let second = clamp(integer(options.second) ?? 0);
   let tab = ['compare', 'support'].includes(options.tab) ? options.tab : 'overview';
   let highlightFilter = 'all';
-  let wardFilter = ownPlayer ? 'mine' : 'team';
+  let wardFilter = 'mine';
   let focusedWard = null;
   let hoverTime = null;
   let chartWidth = 0;
@@ -582,10 +581,9 @@ export function renderMatchView(root, options) {
   function updateEvents() {
     const around = events.filter((event) => Math.abs(event.time - second) <= 30);
     const deaths = events.filter((event) => ['kill', 'death'].includes(event.type) && event.targetSlot === slot);
-    const previous = deaths.findLast((event) => event.time < second);
-    const next = deaths.find((event) => event.time > second);
     ref('event-range').textContent = `${clock(Math.max(minTime, second - 30))} – ${clock(Math.min(maxTime, second + 30))}`;
-    ref('death-nav').innerHTML = deaths.length ? `<span>${html(playerName(playerMap.get(slot)))} · смерти</span><div>${previous ? `<button type="button" data-at="${previous.time}">Назад · ${clock(previous.time)}</button>` : ''}${next ? `<button type="button" data-at="${next.time}">Далее · ${clock(next.time)}</button>` : ''}</div>` : '';
+    ref('death-nav').innerHTML = deaths.length ? `<span>Смерти · ${html(playerName(playerMap.get(slot)))}</span><div>${deaths.map(event =>
+      `<button type="button" data-at="${event.time}" aria-pressed="${event.time === second}" aria-label="Смерть ${html(playerName(playerMap.get(slot)))} на ${clock(event.time)}">${clock(event.time)}</button>`).join('')}</div>` : '';
     ref('event-list').innerHTML = around.length ? around.map((event) => eventButton(event, playerMap, slot, second)).join('') : `<p class="ward-match__empty">${events.length ? 'В этом отрезке нет событий.' : 'Хронология событий недоступна.'}</p>`;
   }
 
@@ -705,7 +703,7 @@ export function renderMatchView(root, options) {
   }
 
   function visibleWards() {
-    const player = ownPlayer || playerMap.get(slot);
+    const player = playerMap.get(slot);
     if (!player) return [];
     return wards.filter((ward) => {
       if (wardFilter === 'mine') return ward.playerSlot === player.slot;
@@ -739,8 +737,8 @@ export function renderMatchView(root, options) {
 
   function updateSupport() {
     clearCoach?.();
-    const player = ownPlayer || playerMap.get(slot);
-    const sourceName = ownPlayer ? 'Ваш герой' : 'Выбранный герой';
+    const player = playerMap.get(slot);
+    const sourceName = ownPlayer?.slot === slot ? 'Ваш герой' : 'Выбранный герой';
     ref('support').innerHTML = `<div class="ward-match__support-caption">${player ? `${sourceName} · <b>${html(playerName(player))}</b>${finite(player.role) ? ` · позиция ${player.role}` : ''}` : 'Данные игрока недоступны'}</div>
       <section class="ward-match__panel ward-match__support-panel"><h2>Линия</h2>${laneTable(players, player, events, playerMap)}${laneHeatmap(match.mapImage, player)}</section>
       <section class="ward-match__panel ward-match__support-panel"><h2>Обзор</h2>
@@ -839,7 +837,7 @@ export function renderMatchView(root, options) {
     const textarea = form.elements.namedItem('note');
     const text = textarea.value.trim();
     if (!fight || !text) { textarea.focus(); return; }
-    const player = ownPlayer || playerMap.get(slot);
+    const player = playerMap.get(slot);
     const queue = event.submitter?.value === 'queue';
     const save = queue ? options.onQueueNote : options.onCreateNote;
     const status = form.querySelector('[role="status"]');
@@ -889,6 +887,8 @@ export function renderMatchView(root, options) {
     else if (filter) { wardFilter = filter; focusedWard = null; updateWards(); }
     else if (ward !== undefined) {
       focusedWard = ward;
+      const selectedWard = visibleWards().find(row => String(row.id) === ward);
+      if (selectedWard) setTime(selectedWard.time, true);
       updateWards();
       [...frame.querySelectorAll('.ward-match__ward-entry')].find((entry) => entry.dataset.ward === ward)?.focus({ preventScroll: true });
     } else if (noteOpen !== undefined) {

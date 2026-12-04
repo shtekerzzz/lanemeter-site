@@ -1,3 +1,4 @@
+import './rating-ledger.js';
 const format = 'wardlog-journal';
 const version = 1;
 const maxFileSize = 4 * 1024 * 1024;
@@ -165,6 +166,10 @@ function journal(input) {
     },
     weeks: weeks(source.weeks),
   };
+  if (source.ratingCheckpoints !== undefined) output.ratingCheckpoints = list(source.ratingCheckpoints, 'отметки MMR', 5000).map(row => ({
+    at: integer(row.at, 'время отметки', 0, 9000000000000), date: date(row.date, 'дата отметки'),
+    value: integer(row.value, 'MMR', 0, 30000), through: list(row.through, 'игры до отметки', limits.games).map(id => text(id, 'ID записи', 180)),
+  }));
   optional(output, source, 'ratingSet', bool);
   optional(output, source, 'goalDate', date);
   return output;
@@ -265,8 +270,7 @@ function mergeGame(current, incoming) {
 }
 
 function ratingValue(state) {
-  if (state.ratingSet !== true && (!Number.isFinite(state.base) || state.base === 0)) return null;
-  return (state.base || 0) + state.games.reduce((sum, match) => sum + (Number.isFinite(match.delta) ? match.delta : 0), 0);
+  return globalThis.WardlogRating.total(state);
 }
 
 function uniqueGameId(byId, input) {
@@ -320,6 +324,11 @@ export function mergeJournalBackup(current, backup) {
   if (report.mmrBefore == null && (source.ratingSet || source.base)) {
     next.base = source.base;
     if (source.ratingSet !== undefined) next.ratingSet = source.ratingSet;
+  }
+  if (source.ratingCheckpoints?.length) {
+    const combined = new Map((next.ratingCheckpoints || []).map(point => [point.at, point]));
+    for (const point of source.ratingCheckpoints) if (!combined.has(point.at)) combined.set(point.at, point);
+    next.ratingCheckpoints = [...combined.values()].sort((a, b) => a.at - b.at);
   }
   if (!next.goalDate && source.goalDate) next.goalDate = source.goalDate;
   const activePrep = current.prep;

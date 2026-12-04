@@ -1,3 +1,4 @@
+import './rating-ledger.js';
 export const JOURNAL_KEY = 'wardlog-tracker-v1';
 export const LEGEND_MMR = 3080;
 const profileSyncKey = 'wardlog-profile-auto-sync';
@@ -87,8 +88,7 @@ export function rankFor(mmr, apiRank) {
 
 export function confirmedProgress(state, now = new Date()) {
   const recorded = state.games.filter((game) => Number.isFinite(game.delta));
-  const hasStart = state.ratingSet === true || Number.isFinite(state.base) && state.base !== 0;
-  const currentMmr = hasStart ? (state.base || 0) + recorded.reduce((sum, game) => sum + game.delta, 0) : null;
+  const currentMmr = globalThis.WardlogRating.total(state);
   const startOfWeek = dateKey(new Date(now.getTime() - days * 6));
   const today = dateKey(now);
   const week = recorded.filter((game) => game.date >= startOfWeek && game.date <= today);

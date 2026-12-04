@@ -1,0 +1,150 @@
+{
+  "matchId": "7944311818",
+  "scope": "match-summary",
+  "league": {
+    "id": 16935,
+    "name": "The International 2024",
+    "url": "https://stratz.com/leagues/16935"
+  },
+  "series": {
+    "date": "2024-09-15",
+    "bestOf": 5,
+    "teams": [
+      "Gaimin Gladiators",
+      "Team Liquid"
+    ]
+  },
+  "tournamentRecords": [
+    {
+      "team": "Team Liquid",
+      "wins": 15,
+      "losses": 3
+    }
+  ],
+  "source": {
+    "provider": "STRATZ",
+    "url": "https://stratz.com/matches/7944311818",
+    "kind": "Public match overview"
+  },
+  "matchToSeries": {
+    "game": 3,
+    "provider": "Spectral Stats",
+    "url": "https://stats.ru.spectral.gg/lrg2/?league=ti13_me"
+  },
+  "radiantTeam": "Gaimin Gladiators",
+  "direTeam": "Team Liquid",
+  "radiantScore": 17,
+  "direScore": 34,
+  "radiantWin": false,
+  "duration": 2068,
+  "date": "2024-09-15",
+  "rank": "Immortal",
+  "region": "Stockholm",
+  "laneOutcomes": {
+    "top": "radiant",
+    "mid": "draw",
+    "bottom": "draw"
+  },
+  "players": [
+    {
+      "heroId": 21,
+      "heroName": "Windranger",
+      "name": "DyrachYO",
+      "kills": 4,
+      "deaths": 7,
+      "assists": 8,
+      "netWorth": 16325,
+      "imp": -31
+    },
+    {
+      "heroId": 120,
+      "heroName": "Pangolier",
+      "name": "Quinn",
+      "kills": 4,
+      "deaths": 7,
+      "assists": 8,
+      "netWorth": 12409,
+      "imp": -20
+    },
+    {
+      "heroId": 108,
+      "heroName": "Underlord",
+      "name": "Ace",
+      "kills": 2,
+      "deaths": 5,
+      "assists": 9,
+      "netWorth": 12509,
+      "imp": -10
+    },
+    {
+      "heroId": 9,
+      "heroName": "Mirana",
+      "name": "tOfu",
+      "kills": 4,
+      "deaths": 8,
+      "assists": 7,
+      "netWorth": 7875,
+      "imp": -17
+    },
+    {
+      "heroId": 136,
+      "heroName": "Marci",
+      "name": "Seleri",
+      "kills": 3,
+      "deaths": 7,
+      "assists": 8,
+      "netWorth": 5746,
+      "imp": -10
+    },
+    {
+      "heroId": 53,
+      "heroName": "Nature's Prophet",
+      "name": "miCKe",
+      "kills": 11,
+      "deaths": 5,
+      "assists": 21,
+      "netWorth": 26307,
+      "imp": 21
+    },
+    {
+      "heroId": 13,
+      "heroName": "Puck",
+      "name": "Nisha",
+      "kills": 11,
+      "deaths": 1,
+      "assists": 18,
+      "netWorth": 22886,
+      "imp": 43
+    },
+    {
+      "heroId": 92,
+      "heroName": "Visage",
+      "name": "33",
+      "kills": 6,
+      "deaths": 3,
+      "assists": 17,
+      "netWorth": 16390,
+      "imp": -5
+    },
+    {
+      "heroId": 119,
+      "heroName": "Dark Willow",
+      "name": "Boxi",
+      "kills": 5,
+      "deaths": 4,
+      "assists": 18,
+      "netWorth": 10802,
+      "imp": 0
+    },
+    {
+      "heroId": 51,
+      "heroName": "Clockwerk",
+      "name": "iNSaNiA",
+      "kills": 1,
+      "deaths": 4,
+      "assists": 25,
+      "netWorth": 10704,
+      "imp": 20
+    }
+  ]
+}

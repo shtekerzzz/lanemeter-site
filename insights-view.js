@@ -59,9 +59,11 @@ function matchTime(match) {
   return stamp(match.startedAt ?? match.startTime ?? match.start_time ?? match.date ?? match.createdAt);
 }
 
-function forPlayer(match, accountId) {
+function forPlayer(match, accountId, journal = match) {
   const players = Array.isArray(match.players) ? match.players : [];
   return (accountId != null ? players.find((player) => String(player.accountId ?? '') === String(accountId)) : null) ??
+    players.find(player => Number.isInteger(journal.slot) && player.slot === journal.slot) ??
+    players.find(player => journal.heroId != null && Number(journal.heroId) === player.heroId) ??
     match.me ?? match.player ?? match.perspective ?? players.find((player) => player.isMe === true) ?? match;
 }
 
@@ -147,6 +149,10 @@ function selector(id, name, catalog) {
 }
 
 export function renderDraft(host, options = {}) {
+  if (options.lane) {
+    host.innerHTML = '<header class="page-heading"><div><span class="over-label">Позиция 5 / Драфт</span><h1>Кого взять?</h1></div><a class="app-button" data-route href="?view=draft">Тренажёр драфта</a></header><div data-line-draft></div>';
+    return renderLineDraft(host.querySelector('[data-line-draft]'), options);
+  }
   const { heroes, patches, getDraftStats } = options;
   const source = getDraftStats ?? defaultDraftStats;
   return renderDraftSimulator(host, {
@@ -471,7 +477,7 @@ const metrics = [
 
 const itemName = (player) => player.firstDefensiveItem?.name ?? player.firstDefensiveItemName ?? '';
 const compareMetrics = (list, accountId) => metrics.map((metric) => list.flatMap(({ journal, detail }) => {
-  const player = forPlayer(detail ?? journal, accountId);
+  const player = forPlayer(detail ?? journal, accountId, journal);
   const value = metric.get(player, detail ?? journal) ?? metric.get(forPlayer(journal, accountId), journal);
   return value == null ? [] : [{ match: journal, player, value }];
 }));
