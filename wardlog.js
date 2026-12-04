@@ -1,21 +1,21 @@
 import {checkpointFromLink, ratingPanel, poolPanel} from './player-overview.js';
 import {illustratedMatch, localArt} from './replay-assets.js';
 import {createDotaProvider, normalizeRecentMatch, parseAccountId, parseMatchId} from './data-provider.js?v=10';
-import {renderMatchView} from './match-view.js?v=10';
+import {renderMatchView} from './match-view.js?v=19';
 import {renderPlayerInsights} from './player-insights.js';
-import {createDraftStats, renderDraft, renderProgress} from './insights-view.js?v=13';
+import {createDraftStats, renderDraft, renderProgress} from './insights-view.js?v=20';
 import {mountPlayerDashboard} from './player-dashboard.js?v=16';
 import {mountItemCatalog, mountPalette} from './search-palette.js?v=16';
 import {renderTrends, renderHeroFocus, mountDashboardCharts} from './home-dashboard.js';
-import {renderHomeLatest, hydrateHomeLatest} from './home-latest.js';
+import {renderHomeLatest, hydrateHomeLatest} from './home-latest.js?v=19';
 import {renderHomeBuilds} from './home-builds.js';
 import {renderHeroesMeta} from './home-meta.js?v=17';
 import {renderWorkspace} from './wardlog-workspace.js?v=13';
 import {renderJournalRecords} from './journal-records.js?v=13';
 import {readSavedMatches, toggleSavedMatch, isMatchSaved, renderSavedMatches} from './saved-matches.js';
-import {renderJournalBackup} from './journal-backup.js?v=13';
+import {renderJournalBackup} from './journal-backup.js?v=19';
 import {mountLastGameCoach, selectLatestCoachEntry} from './last-game-coach.js?v=13';
-import {createRouteTransition} from './route-transition.js?v=15';
+import {createRouteTransition} from './route-transition.js?v=20';
 import {siteApiBase} from './site-api.js';
 import {
   JOURNAL_KEY, confirmedProgress, connectJournal, currentJournal, dateKey, fetchRankedHistory,

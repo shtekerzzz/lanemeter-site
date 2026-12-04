@@ -460,7 +460,7 @@ export function createDraftStats({ fetchImpl = (...args) => fetch(...args), apiB
 const defaultDraftStats = createDraftStats();
 
 const metrics = [
-  { key: 'early', title: 'Смерти до 10:00', average: 'в среднем за матч', get: (player) => finite(player.earlyDeaths ?? player.deathsBefore10), show: decimal.format, delta: (value) => signed(value, decimal), good: -1 },
+  { key: 'early', title: 'Смерти до 10:00', average: 'в среднем за матч', get: (player) => finite(player.earlyDeaths ?? player.deathsBefore10), show: value => value == null ? '—' : decimal.format(value), delta: (value) => signed(value, decimal), good: -1 },
   { key: 'participation', title: 'Участие в убийствах', average: 'доля убийств команды', get: (player, match) => {
     const known = finite(player.killParticipation ?? player.kp);
     if (known != null) return known;
